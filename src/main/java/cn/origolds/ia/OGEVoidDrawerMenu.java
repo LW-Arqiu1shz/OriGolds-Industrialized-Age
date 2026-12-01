@@ -56,7 +56,9 @@ public final class OGEVoidDrawerMenu extends AbstractContainerMenu {
     public OGEVoidDrawerMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         super(ModMenus.VOID_DRAWER.get(), containerId);
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.drawer = be instanceof OGEVoidDrawerBlockEntity voidDrawer ? voidDrawer : null;
+        this.drawer = be instanceof OGEVoidDrawerBlockEntity voidDrawer ? voidDrawer
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_VOID_DRAWER.get(), ModBlocks.ORIGOLD_VOID_DRAWER);
         this.drawerSlotCount = drawer != null ? DRAWER_SLOTS : 0;
 
         if (drawer != null) {

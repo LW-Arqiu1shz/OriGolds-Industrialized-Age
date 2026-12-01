@@ -63,7 +63,9 @@ public final class OGEHyperhopperMenu extends AbstractContainerMenu {
         super(ModMenus.HYPERHOPPER.get(), containerId);
         this.owner = playerInventory.player;
         BlockEntity be = owner.level().getBlockEntity(pos);
-        this.hopper = be instanceof OGEHyperhopperBlockEntity hyperhopper ? hyperhopper : null;
+        this.hopper = be instanceof OGEHyperhopperBlockEntity hyperhopper ? hyperhopper
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_HYPERHOPPER.get(), ModBlocks.ORIGOLD_HYPERHOPPER);
 
         if (hopper != null) {
             for (int i = 0; i < SLOT_COUNT; i++) {

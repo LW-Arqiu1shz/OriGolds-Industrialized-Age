@@ -35,7 +35,9 @@ public final class OGEGravityCassetteMenu extends AbstractContainerMenu {
     public OGEGravityCassetteMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         super(ModMenus.GRAVITY_CASSETTE.get(), containerId);
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.cassette = be instanceof OGEGravityCassetteBlockEntity gravityCassette ? gravityCassette : null;
+        this.cassette = be instanceof OGEGravityCassetteBlockEntity gravityCassette ? gravityCassette
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_GRAVITY_CASSETTE.get(), ModBlocks.ORIGOLD_GRAVITY_CASSETTE);
 
         if (cassette != null) {
             for (int i = 0; i < SLOT_COUNT; i++) {

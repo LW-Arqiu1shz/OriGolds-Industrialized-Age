@@ -89,7 +89,9 @@ public final class OGEMechCrafterMenu extends AbstractContainerMenu {
         this.owner = playerInventory.player;
         this.pos = pos;
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.crafter = be instanceof OGEMechCrafterBlockEntity mechCrafter ? mechCrafter : null;
+        this.crafter = be instanceof OGEMechCrafterBlockEntity mechCrafter ? mechCrafter
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_MECH_CRAFTER.get(), ModBlocks.ORIGOLD_MECH_CRAFTER);
 
         if (crafter != null) {
             // 9 个竖着的 3 格：槽位下标 i 的列 = i / 3（也就是它对应的合成格），

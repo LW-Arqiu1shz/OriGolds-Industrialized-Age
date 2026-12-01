@@ -58,7 +58,9 @@ public final class OGEChrysopoeiaStationMenu extends AbstractContainerMenu {
         super(ModMenus.CHRYSOPOEIA_STATION.get(), containerId);
         this.owner = playerInventory.player;
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.station = be instanceof OGEChrysopoeiaStationBlockEntity chrysopoeia ? chrysopoeia : null;
+        this.station = be instanceof OGEChrysopoeiaStationBlockEntity chrysopoeia ? chrysopoeia
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_CHRYSOPOEIA_STATION.get(), ModBlocks.ORIGOLD_CHRYSOPOEIA_STATION);
 
         if (station != null) {
             for (int i = 0; i < SLOT_COUNT; i++) {

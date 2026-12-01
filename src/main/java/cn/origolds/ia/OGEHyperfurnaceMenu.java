@@ -49,7 +49,9 @@ public final class OGEHyperfurnaceMenu extends AbstractContainerMenu {
     public OGEHyperfurnaceMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         super(ModMenus.HYPERFURNACE.get(), containerId);
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.furnace = be instanceof OGEHyperfurnaceBlockEntity hyperfurnace ? hyperfurnace : null;
+        this.furnace = be instanceof OGEHyperfurnaceBlockEntity hyperfurnace ? hyperfurnace
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_HYPERFURNACE.get(), ModBlocks.ORIGOLD_HYPERFURNACE);
 
         if (furnace != null) {
             for (int i = 0; i < SLOT_COUNT; i++) {

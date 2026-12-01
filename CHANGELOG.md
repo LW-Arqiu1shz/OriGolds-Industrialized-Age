@@ -1,5 +1,43 @@
 # 更新日志 / Changelog
 
+## 1.1.2
+
+- 金源自动附魔机的输出槽会淡淡地显示预计得到的物品，鼠标移上去能看到它的附魔
+
+---
+
+- The Origold Mech Enchanter now shows a faded preview of the result in its output slot; hover it to see the enchantments
+
+## 1.1.1
+
+- 风驱金源能量发生器可以用任意木板合成（之前只认橡木木板）
+- 水驱金源能量发生器每秒产能从 2u 提高到 3u
+- 获得第一个金锭时解锁本模组的全部配方，可以在工作台的配方书里找到
+- 修复 26.1.2 / 26.3 中金源粉碎机、筛洗机和伐木模块不会把产物送进顶上容器的问题
+- 修复 26.1.2 / 26.3 中贴上虹彩印记后看不见覆层的问题
+- 无线物流管道从容器取物品时，会跳过终点收不下的格子，不再因为第一格送不出去就整根堵住
+- 修复金源放置器用镐挖掘不掉落的问题
+- 金源火力发电机改为和熔炉一样，只有在烧燃料时才发光
+- 金源销毁站配方里的漏斗改成空桶，不再和金源超级漏斗的配方重复
+- 修复多人游戏中打开金源圆锯刃槽等机器界面时，偶尔因“网络协议错误”被踢出的问题
+- 修复用金源附魔机祛魔后的装备不能再用附魔台附魔的问题
+- 金源附魔机拆多附魔的附魔书时，改为从最上面的附魔开始拆
+
+---
+
+- The Wind Origold Energia Generator can be crafted with any planks (it used to accept only oak planks)
+- The Water Origold Energia Generator now makes 3u OGE per second instead of 2u
+- All recipes of this mod unlock when you first get a gold ingot, and show up in the crafting table's recipe book
+- Fixed the Origold Pulverizer, Sifter and Logger not putting their output into the container on top (26.1.2 / 26.3)
+- Fixed the Rainbow Mark overlay being invisible after applying it (26.1.2 / 26.3)
+- Wireless logistics pipes now skip slots their destination can't accept, instead of getting stuck on the first slot
+- Fixed the Origold Placer not dropping when mined with a pickaxe
+- The Fire Origold Energia Generator now only glows while burning fuel, like a furnace
+- The Origold Voiding Station recipe now uses a bucket instead of a hopper, so it no longer clashes with the Origold Hyperhopper
+- Fixed players sometimes getting kicked with a network protocol error when opening the Origold Sawblade Mount or other machine screens in multiplayer
+- Fixed gear disenchanted in the Origold Mech Enchanter not being enchantable at an enchanting table again
+- The Origold Mech Enchanter now splits multi-enchantment books starting from the top enchantment
+
 ## 1.1.0
 
 - 加入金源齿轮：1 个魔金之核 + 8 个铁栅栏 / 任意铜栅栏合成 8 个

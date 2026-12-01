@@ -40,10 +40,11 @@ public final class ModBlocks {
                     () -> new OGEMachineBlock(1, 120, OGEMachineKind.WIND, generatorProperties(MapColor.COLOR_YELLOW, 0)));
     public static final DeferredBlock<Block> WATER_ORIGOLD_ENERGIA_GENERATOR =
             BLOCKS.register("water_origold_energia_generator",
-                    () -> new OGEMachineBlock(2, 240, OGEMachineKind.WATER, generatorProperties(MapColor.COLOR_LIGHT_BLUE, 0)));
+                    () -> new OGEMachineBlock(3, 360, OGEMachineKind.WATER, generatorProperties(MapColor.COLOR_LIGHT_BLUE, 0)));
     public static final DeferredBlock<Block> FIRE_ORIGOLD_ENERGIA_GENERATOR =
             BLOCKS.register("fire_origold_energia_generator",
-                    () -> new OGEMachineBlock(10, 1200, OGEMachineKind.FIRE, generatorProperties(MapColor.COLOR_ORANGE, 13)));
+                    () -> new OGEFireGeneratorBlock(10, 1200, generatorProperties(MapColor.COLOR_ORANGE, 0)
+                            .lightLevel(state -> state.getValue(OGEFireGeneratorBlock.LIT) ? 13 : 0)));
     public static final DeferredBlock<Block> MAGIC_ORIGOLD_ENERGIA_GENERATOR =
             BLOCKS.register("magic_origold_energia_generator",
                     () -> new OGEMachineBlock(50, 6000, OGEMachineKind.MAGIC, generatorProperties(MapColor.COLOR_PURPLE, 9)));
@@ -234,7 +235,7 @@ public final class ModBlocks {
                     () -> new OGEMachineBlockItem(WIND_ORIGOLD_ENERGIA_GENERATOR.get(), new Item.Properties(), 120, "wind"));
     public static final DeferredItem<BlockItem> WATER_ORIGOLD_ENERGIA_GENERATOR_ITEM =
             ITEMS.register("water_origold_energia_generator",
-                    () -> new OGEMachineBlockItem(WATER_ORIGOLD_ENERGIA_GENERATOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON), 240, "water"));
+                    () -> new OGEMachineBlockItem(WATER_ORIGOLD_ENERGIA_GENERATOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON), 360, "water"));
     public static final DeferredItem<BlockItem> FIRE_ORIGOLD_ENERGIA_GENERATOR_ITEM =
             ITEMS.register("fire_origold_energia_generator",
                     () -> new OGEMachineBlockItem(FIRE_ORIGOLD_ENERGIA_GENERATOR.get(), new Item.Properties().rarity(Rarity.RARE), 1200, "fire"));
