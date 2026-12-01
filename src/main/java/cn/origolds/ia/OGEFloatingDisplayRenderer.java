@@ -1,5 +1,7 @@
 package cn.origolds.ia;
 
+import net.minecraft.util.LightCoordsUtil;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -124,7 +126,9 @@ public abstract class OGEFloatingDisplayRenderer<T extends BlockEntity>
         // 从上方俯视时 Y 轴正角是逆时针，取负号才是顺时针自转。
         pose.mulPose(Axis.YP.rotationDegrees(-state.spin));
         pose.scale(state.scale, state.scale, state.scale);
-        state.item.submit(pose, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        // 用满亮度画展品（同 1.21.1）：方块实体自身那一格在实心方块里面，
+        // 取到的光照是 0，展品会被画成黑色。
+        state.item.submit(pose, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 

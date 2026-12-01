@@ -1,0 +1,51 @@
+{
+  "criteria": {
+    "obtained_gold_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:gold_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "origolds_ia:circular_sawblade",
+      "origolds_ia:clay_generator",
+      "origolds_ia:fire_origold_energia_generator",
+      "origolds_ia:gravel_generator",
+      "origolds_ia:magic_origold_energia_generator",
+      "origolds_ia:obsidian_generator",
+      "origolds_ia:origold_blower",
+      "origolds_ia:origold_chrysopoeia_station",
+      "origolds_ia:origold_driller",
+      "origolds_ia:origold_energia_capacitor",
+      "origolds_ia:origold_gear",
+      "origolds_ia:origold_gravity_cassette",
+      "origolds_ia:origold_hyperfurnace",
+      "origolds_ia:origold_hyperhopper",
+      "origolds_ia:origold_kela_machine",
+      "origolds_ia:origold_logger",
+      "origolds_ia:origold_mech_crafter",
+      "origolds_ia:origold_mech_enchanter",
+      "origolds_ia:origold_placer",
+      "origolds_ia:origold_pulverizer",
+      "origolds_ia:origold_redstone_pulse_clock",
+      "origolds_ia:origold_sawblade_mount",
+      "origolds_ia:origold_sifter",
+      "origolds_ia:origold_void_drawer",
+      "origolds_ia:origold_void_drawer_from_gravity_cassette",
+      "origolds_ia:origold_voiding_station",
+      "origolds_ia:rainbow_mark",
+      "origolds_ia:resource_generator_core_axe",
+      "origolds_ia:resource_generator_core_pickaxe",
+      "origolds_ia:volunteer_watcher",
+      "origolds_ia:water_origold_energia_generator",
+      "origolds_ia:wind_origold_energia_generator",
+      "origolds_ia:wind_origold_energia_generator_from_leather"
+    ]
+  }
+}

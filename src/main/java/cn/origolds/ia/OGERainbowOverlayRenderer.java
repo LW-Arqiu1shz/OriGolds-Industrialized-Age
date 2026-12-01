@@ -42,6 +42,8 @@ public final class OGERainbowOverlayRenderer<T extends BlockEntity & IRainbowMar
     @Override
     public void extractRenderState(T blockEntity, OverlayRenderState state, float partialTick,
                                    Vec3 cameraPosition, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        // 必须先填基础字段（尤其是方块坐标）：不填的话坐标一直是 0,0,0，覆层会被画到世界原点。
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPosition, breakProgress);
         int tier = blockEntity.getRainbowTier();
         if (tier < 0) {
             state.visible = false;

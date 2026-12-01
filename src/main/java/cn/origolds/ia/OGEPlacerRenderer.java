@@ -129,7 +129,7 @@ public final class OGEPlacerRenderer {
             }
             pose.pushPose();
             pose.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
-            collector.submitCustomGeometry(pose, Sheets.translucentBlockSheet(), (localPose, buffer) -> {
+            collector.submitCustomGeometry(pose, Sheets.translucentBlockItemSheet(), (localPose, buffer) -> {
                 QuadInstance quad = new QuadInstance();
                 quad.setColor(GHOST_COLOR);
                 for (BlockStateModelPart part : parts) {

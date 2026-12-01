@@ -40,7 +40,9 @@ public final class OGEMechEnchanterMenu extends AbstractContainerMenu {
     public OGEMechEnchanterMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         super(ModMenus.MECH_ENCHANTER.get(), containerId);
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.blockEntity = be instanceof OGEMechEnchanterBlockEntity enchanter ? enchanter : null;
+        this.blockEntity = be instanceof OGEMechEnchanterBlockEntity enchanter ? enchanter
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_MECH_ENCHANTER.get(), ModBlocks.ORIGOLD_MECH_ENCHANTER);
 
         if (this.blockEntity != null) {
             addSlot(new InputSlot(this.blockEntity, 0, 16, 24));

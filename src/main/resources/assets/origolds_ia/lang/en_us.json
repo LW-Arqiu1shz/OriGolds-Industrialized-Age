@@ -32,7 +32,7 @@
   "tooltip.origolds_ia.useful.wind": "Transfers wind power into 1u OGE per second\nWorks anywhere",
   "tooltip.origolds_ia.bs.origold_gear": "\"Who on earth thought of pressing a Magigold Core into this shape?! Oh, it was me. Never mind then.\"",
   "tooltip.origolds_ia.bs.wind": "\"A mysterious machine waiting to harvest pure, natural, additive-free OGE\"",
-  "tooltip.origolds_ia.useful.water": "Transfers hydro power into 2u OGE per second\nWorks in water",
+  "tooltip.origolds_ia.useful.water": "Transfers hydro power into 3u OGE per second\nWorks in water",
   "tooltip.origolds_ia.bs.water": "\"Don't stare at me like that, I'm not Moana...\"",
   "tooltip.origolds_ia.useful.fire": "Transfers heat into 10u OGE per second\nWorks if fuel provided",
   "tooltip.origolds_ia.bs.fire": "\"Bro's a bit hot, literally\"",

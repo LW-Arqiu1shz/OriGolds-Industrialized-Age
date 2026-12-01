@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:gold_block",
     "origolds_ia:origold_gear",
-    "minecraft:hopper"
+    "minecraft:bucket"
   ],
   "result": {
     "id": "origolds_ia:origold_voiding_station",

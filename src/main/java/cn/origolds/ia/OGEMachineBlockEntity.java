@@ -149,6 +149,15 @@ public final class OGEMachineBlockEntity extends BaseContainerBlockEntity
             if (burningBefore != (burnTime > 0)) {
                 setChanged();
             }
+            // 火力发电机：烧着才发光（同熔炉）。每刻对一下方块状态，
+            // 旧存档里的机器（还没有这个状态）读档后也会马上对上。
+            BlockState litState = getBlockState();
+            boolean burning = burnTime > 0;
+            if (litState.hasProperty(OGEFireGeneratorBlock.LIT)
+                    && litState.getValue(OGEFireGeneratorBlock.LIT) != burning) {
+                level.setBlock(worldPosition, litState.setValue(OGEFireGeneratorBlock.LIT, burning),
+                        Block.UPDATE_ALL);
+            }
         }
 
         boolean working = isWorking();

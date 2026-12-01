@@ -5,6 +5,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -60,7 +63,7 @@ import java.util.Set;
  * <ul>
  *   <li><b>物品祛魔</b>：把物品上的附魔全部搬到书上，基础 600u、16 秒（含超过原版上限
  *       的附魔则 160 秒）。物品<b>不会消失</b>，会以祛魔后的白板状态留在槽位 0。</li>
- *   <li><b>附魔书祛魔</b>：把附魔书上的首个附魔（按注册名排序）搬到书上，基础 300u、
+ *   <li><b>附魔书祛魔</b>：把附魔书上最上面的一个附魔搬到书上，基础 300u、
  *       8 秒（该附魔超过原版上限则 80 秒）。原附魔书留在槽位 0，仍带其余附魔；
  *       被搬空时还原成普通书。</li>
  * </ul>
@@ -242,7 +245,7 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
 
     /** 完成本次作业：合并消耗两个输入，祛魔则保留第一格的物件、消耗第二格的书。 */
     private void finishJob() {
-        Plan plan = computePlan(items.get(0), items.get(1), tierIndex());
+        Plan plan = computePlan(items.get(0), items.get(1), tierIndex(), registries());
         if (plan != null && items.get(2).isEmpty()) {
             if (plan.operation() == Operation.MERGE) {
                 ItemStack result = buildResult(items.get(0), items.get(1), plan);
@@ -271,7 +274,8 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
         // 附魔书被搬空后还原成普通书，物品被搬空后就是原来的白板物品。
         ItemStack kept = source.copyWithCount(count);
         if (plan.remainder().isEmpty()) {
-            kept.remove(EnchantmentHelper.getComponentType(kept));
+            // 设成空附魔而不是删掉组件：组件被删掉的物品附魔台不认。
+            EnchantmentHelper.setEnchantments(kept, ItemEnchantments.EMPTY);
             if (kept.is(Items.ENCHANTED_BOOK)) {
                 kept = new ItemStack(Items.BOOK, count);
             }
@@ -308,7 +312,7 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
         if (working || !items.get(2).isEmpty()) {
             return false;
         }
-        Plan plan = computePlan(items.get(0), items.get(1), tierIndex());
+        Plan plan = computePlan(items.get(0), items.get(1), tierIndex(), registries());
         if (plan == null) {
             return false;
         }
@@ -324,7 +328,7 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
 
     /** 重算待机时的预计消耗与耗时（仅在输入或档位变化后调用）。 */
     private void refreshPlan() {
-        Plan plan = computePlan(items.get(0), items.get(1), tierIndex());
+        Plan plan = computePlan(items.get(0), items.get(1), tierIndex(), registries());
         planCost = plan == null ? 0 : plan.cost();
         planTicks = plan == null ? 0 : plan.ticks();
         lastPlanTier = tierIndex();
@@ -367,7 +371,7 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
      * @param b    槽位 2 的物品
      * @param tier 档位下标（0/1/2）
      */
-    public static Plan computePlan(ItemStack a, ItemStack b, int tier) {
+    public static Plan computePlan(ItemStack a, ItemStack b, int tier, HolderLookup.Provider registries) {
         if (a.isEmpty() || b.isEmpty()) {
             return null;
         }
@@ -376,7 +380,7 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
         int timeDivisor = TIER_TIME_DIVISOR[safeTier];
 
         // 祛魔优先：第二格是没附魔的空白书时，语义就是“把附魔搬到书上”。
-        Plan disenchant = computeDisenchantPlan(a, b, baseCost, timeDivisor);
+        Plan disenchant = computeDisenchantPlan(a, b, baseCost, timeDivisor, registries);
         if (disenchant != null) {
             return disenchant;
         }
@@ -406,10 +410,11 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
      *       仍带着其余的附魔（搬空则还原成普通书）。</li>
      * </ul>
      *
-     * <p>“首个附魔”按附魔注册名排序取第一个，保证同一本书每次结果一致。</p>
+     * <p>“首个附魔”就是物品提示里最上面的那一个。</p>
      */
     private static Plan computeDisenchantPlan(ItemStack source, ItemStack book,
-                                              int costMultiplier, int timeDivisor) {
+                                              int costMultiplier, int timeDivisor,
+                                              HolderLookup.Provider registries) {
         // 第二格必须是“空白书”：普通书，且本身没有附魔。
         if (!book.is(Items.BOOK) || !EnchantmentHelper.getEnchantmentsForCrafting(book).isEmpty()) {
             return null;
@@ -425,7 +430,7 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
         int baseCost;
         int baseSeconds;
         if (sourceIsBook) {
-            Holder<Enchantment> first = firstEnchantment(enchant);
+            Holder<Enchantment> first = firstEnchantment(enchant, registries);
             if (first == null) {
                 return null;
             }
@@ -472,23 +477,35 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
         return false;
     }
 
-    /** 取附魔表里的“首个附魔”（按附魔注册名排序，取字典序最小的一项）。 */
-    private static Holder<Enchantment> firstEnchantment(ItemEnchantments enchantments) {
-        Holder<Enchantment> best = null;
-        String bestId = null;
-        for (Holder<Enchantment> holder : enchantments.keySet()) {
-            if (enchantments.getLevel(holder) <= 0) {
-                continue;
-            }
-            String id = holder.unwrapKey()
-                    .map(key -> key.identifier().toString())
-                    .orElse("");
-            if (best == null || id.compareTo(bestId) < 0) {
-                best = holder;
-                bestId = id;
+    /**
+     * 取附魔表里的“首个附魔”：和物品提示里从上往下的顺序一致，
+     * 先按原版 tooltip_order 标签，再按附魔表本身的顺序。
+     */
+    private static Holder<Enchantment> firstEnchantment(ItemEnchantments enchantments,
+                                                        HolderLookup.Provider registries) {
+        if (registries != null) {
+            HolderSet<Enchantment> order = registries.lookup(Registries.ENCHANTMENT)
+                    .flatMap(lookup -> lookup.get(EnchantmentTags.TOOLTIP_ORDER))
+                    .map(set -> (HolderSet<Enchantment>) set)
+                    .orElse(null);
+            if (order != null) {
+                for (Holder<Enchantment> holder : order) {
+                    if (enchantments.getLevel(holder) > 0) {
+                        return holder;
+                    }
+                }
             }
         }
-        return best;
+        for (Holder<Enchantment> holder : enchantments.keySet()) {
+            if (enchantments.getLevel(holder) > 0) {
+                return holder;
+            }
+        }
+        return null;
+    }
+
+    private HolderLookup.Provider registries() {
+        return level == null ? null : level.registryAccess();
     }
 
     /**
@@ -657,6 +674,23 @@ public final class OGEMechEnchanterBlockEntity extends BaseContainerBlockEntity 
     }
 
     /** 构造产物：两本附魔书出新的附魔书，物品 + 附魔书则保留原物品（带原有其它附魔）。 */
+    /**
+     * 界面预览用：按当前两格算出完成后输出槽会得到什么（不改动任何东西）。
+     * 合并时是合成产物，祛魔时是搬出附魔的那本附魔书；不能开工时返回空。
+     */
+    public static ItemStack previewResult(ItemStack a, ItemStack b, HolderLookup.Provider registries) {
+        Plan plan = computePlan(a, b, 0, registries);
+        if (plan == null) {
+            return ItemStack.EMPTY;
+        }
+        if (plan.operation() == Operation.MERGE) {
+            return buildResult(a, b, plan);
+        }
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        EnchantmentHelper.setEnchantments(book, plan.result());
+        return book;
+    }
+
     private static ItemStack buildResult(ItemStack a, ItemStack b, Plan plan) {
         boolean aBook = a.is(Items.ENCHANTED_BOOK);
         boolean bBook = b.is(Items.ENCHANTED_BOOK);

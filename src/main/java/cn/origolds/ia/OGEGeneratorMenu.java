@@ -33,7 +33,9 @@ public final class OGEGeneratorMenu extends AbstractContainerMenu {
     public OGEGeneratorMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         super(ModMenus.GENERATOR.get(), containerId);
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.blockEntity = be instanceof OGEMachineBlockEntity machine ? machine : null;
+        this.blockEntity = be instanceof OGEMachineBlockEntity machine ? machine
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_MACHINE.get(), ModBlocks.FIRE_ORIGOLD_ENERGIA_GENERATOR);
 
         if (this.blockEntity != null) {
             addSlot(new Slot(this.blockEntity, 0, 8, 20));

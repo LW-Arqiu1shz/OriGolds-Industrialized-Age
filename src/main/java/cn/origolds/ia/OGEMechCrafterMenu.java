@@ -68,7 +68,9 @@ public final class OGEMechCrafterMenu extends AbstractContainerMenu {
         this.owner = playerInventory.player;
         this.pos = pos;
         this.crafter = playerInventory.player.level().getBlockEntity(pos)
-                instanceof OGEMechCrafterBlockEntity mechCrafter ? mechCrafter : null;
+                instanceof OGEMechCrafterBlockEntity mechCrafter ? mechCrafter
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_MECH_CRAFTER.get(), ModBlocks.ORIGOLD_MECH_CRAFTER);
         if (this.crafter != null) {
             // 27 格储料仓：3 列 × 9 行；同一矩阵格的三格连续排在一列里。
             for (int i = 0; i < SLOT_COUNT; i++) {

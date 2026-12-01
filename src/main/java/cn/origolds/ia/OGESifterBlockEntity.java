@@ -115,13 +115,11 @@ public final class OGESifterBlockEntity extends BlockEntity {
                 server, serverLevel.dimension(), worldPosition, cost) >= cost;
     }
 
-    /** 把全部产物掉落在筛洗机顶部（Block.popResource 会自然合并到已有的掉落物堆）。 */
+    /**
+     * 把全部产物送到筛洗机顶部的出料口：那一格是容器就塞进容器（例如顶上放箱子），
+     * 不是容器或装不下时，剩余部分才掉落在那格。
+     */
     private void dropOutputs(List<ItemStack> outputs) {
-        BlockPos out = worldPosition.above();
-        for (ItemStack stack : outputs) {
-            if (level != null && !stack.isEmpty()) {
-                Block.popResource(level, out, stack);
-            }
-        }
+        OGEFaceOutput.output(level, worldPosition.above(), outputs);
     }
 }
