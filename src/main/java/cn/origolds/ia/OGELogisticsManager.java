@@ -31,7 +31,7 @@ import net.minecraft.world.item.component.SwingAnimation;
  * Ctrl+Z / Ctrl+Y 与金源能量线路共用一条操作历史（撤销最近一次装置操作）。</p>
  *
  * <p>每刻传输：起点是容器（箱子、木桶及其他暴露物品能力的方块）时，
- * 按槽位顺序每刻取 1 个物品送往终点；起点不是容器时，像放在它下面的漏斗一样，
+ * 按槽位顺序每刻取 1 个终点收得下的物品送往终点（收不下的格子跳过）；起点不是容器时，像放在它下面的漏斗一样，
  * 每刻从该位置吸取 1 个掉落物送往终点。终点是容器则塞入（塞不进的留在原处/原容器），
  * 不是容器则把物品丢在终点方块的正中心。</p>
  *
@@ -239,17 +239,16 @@ public final class OGELogisticsManager {
     }
 
     /**
-     * 起点是容器：按槽位顺序取第一个有货的槽位，每刻抽 1 个物品。
+     * 起点是容器：按槽位顺序找第一个<b>终点收得下</b>的物品，每刻抽 1 个。
      *
-     * <p>终点是虚空抽屉（只收一种物品）时，跳过抽屉收不下的槽位，改取第一个
-     * 合规格的物品；否则不合规的物品会永久占住管口，把后面合规的也堵死。
-     * 其它终点维持“第一个非空格”。</p>
+     * <p>和吸掉落物一样，终点收不下的槽位（终点满了、虚空抽屉只收别的物品等）
+     * 直接跳过、看下一格，不会因为第一格送不出去就把整根管道堵死。
+     * 每根管道各自挑格子，一个终点堵住不影响同一容器上的其它管道。</p>
      */
     private static void transferFromContainer(ServerLevel from, ServerLevel to,
                                               OGELogisticsData.PipeLink pipe, OGEItemHandlerView source) {
         OGEVoidDrawerBlockEntity voidDrawer = voidDrawerAt(to, pipe.posTo());
         int slot = -1;
-        ItemStack probe = null;
         for (int i = 0; i < source.getSlots(); ++i) {
             ItemStack stack = source.getStackInSlot(i);
             if (stack.isEmpty()) {
@@ -258,15 +257,13 @@ public final class OGELogisticsManager {
             if (voidDrawer != null && !voidDrawer.canInsert(stack)) {
                 continue;
             }
-            slot = i;
-            probe = stack.copyWithCount(1);
-            break;
+            // 先模拟终点接收 1 个：塞不进就看下一格，避免一格堵死整根管道
+            if (deliver(to, pipe.posTo(), stack.copyWithCount(1), true).isEmpty()) {
+                slot = i;
+                break;
+            }
         }
-        if (probe == null) {
-            return;
-        }
-        // 先模拟终点接收，塞不进就整刻跳过，避免物品凭空消失
-        if (!deliver(to, pipe.posTo(), probe, true).isEmpty()) {
+        if (slot < 0) {
             return;
         }
         ItemStack moving = source.extractItem(slot, 1, false);

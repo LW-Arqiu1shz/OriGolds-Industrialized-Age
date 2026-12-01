@@ -287,22 +287,15 @@ public final class OGELoggerBlockEntity extends BlockEntity {
         }
     }
 
-    /** 在伐木模块正上方生成合并后的掉落物，供玩家直接拾取。 */
+    /**
+     * 把合并后的全部掉落物送到伐木模块顶部的出料口：那一格是容器（例如顶上放箱子）
+     * 就塞进容器，不是容器或装不下时，剩余部分才掉落在那格供玩家拾取。
+     */
     private void spawnDropsAboveMachine(ServerLevel level, List<ItemStack> stacks) {
         if (stacks.isEmpty()) {
             return;
         }
-        double cx = worldPosition.getX() + 0.5;
-        double cy = worldPosition.getY() + 1.1;
-        double cz = worldPosition.getZ() + 0.5;
-        for (ItemStack stack : stacks) {
-            double jitterX = (level.getRandom().nextDouble() - 0.5) * 0.4;
-            double jitterZ = (level.getRandom().nextDouble() - 0.5) * 0.4;
-            ItemEntity item = new ItemEntity(level, cx + jitterX, cy, cz + jitterZ, stack);
-            item.setDeltaMovement(0.0, 0.05, 0.0);
-            item.setNoPickUpDelay();
-            level.addFreshEntity(item);
-        }
+        OGEFaceOutput.output(level, worldPosition.above(), stacks);
     }
 
     /**

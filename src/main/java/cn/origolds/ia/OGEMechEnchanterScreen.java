@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,6 +38,8 @@ public final class OGEMechEnchanterScreen extends AbstractContainerScreen<OGEMec
     private static final int COLOR_ARROW_ON = 0xFFD9A91F;
     private static final int COLOR_ACTIVE = 0xFF55DDFF;
     private static final int COLOR_BAR_BG = 0xFF2A2A32;
+    /** 输出槽预览物品上盖的半透明底色，让它看起来比真物品淡。 */
+    private static final int COLOR_PREVIEW_SHADE = 0x90101015;
 
     /** 箭头按钮在容器坐标系里的位置与大小（与三个槽位边框同高、同一水平线）。 */
     private static final int ARROW_X = 110;
@@ -80,12 +83,19 @@ public final class OGEMechEnchanterScreen extends AbstractContainerScreen<OGEMec
         drawPlus(gui);
         drawProgressBar(gui);
         drawRequirement(gui);
+        drawPreview(gui);
     }
 
     /** 屏幕渲染末尾补一次物品提示：1.21.1 的容器基类不会自动画悬停物品的 tooltip。 */
     @Override
     public void extractRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(gui, mouseX, mouseY, partialTick);
+        if (isOverOutput(mouseX, mouseY)) {
+            ItemStack preview = previewStack();
+            if (!preview.isEmpty()) {
+                gui.setTooltipForNextFrame(this.font, preview, mouseX, mouseY);
+            }
+        }
     }
 
     /** 左上角标题：只有这一处文字（以及下方需求文字）。 */
@@ -172,6 +182,42 @@ public final class OGEMechEnchanterScreen extends AbstractContainerScreen<OGEMec
         gui.pose().scale(scale, scale);
         gui.text(this.font, line, 0, 0, COLOR_TEXT);
         gui.pose().popMatrix();
+    }
+
+    /** 输出槽还空着时，把预计得到的物品淡淡地画在里面。 */
+    private void drawPreview(GuiGraphicsExtractor gui) {
+        ItemStack preview = previewStack();
+        if (preview.isEmpty()) {
+            return;
+        }
+        Slot out = this.menu.slots.get(2);
+        int x = this.leftPos + out.x;
+        int y = this.topPos + out.y;
+        gui.fakeItem(preview, x, y);
+        gui.fill(x, y, x + 16, y + 16, COLOR_PREVIEW_SHADE);
+    }
+
+    /** 当前两格对应的预览结果；输出槽已有东西或算不出来时为空。 */
+    private ItemStack previewStack() {
+        if (this.menu.slots.size() < 3 || this.minecraft == null || this.minecraft.level == null) {
+            return ItemStack.EMPTY;
+        }
+        if (this.menu.slots.get(2).hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        return OGEMechEnchanterBlockEntity.previewResult(this.menu.slots.get(0).getItem(),
+                this.menu.slots.get(1).getItem(), this.minecraft.level.registryAccess());
+    }
+
+    /** 鼠标是否落在输出槽上（屏幕坐标）。 */
+    private boolean isOverOutput(double mouseX, double mouseY) {
+        if (this.menu.slots.size() < 3) {
+            return false;
+        }
+        Slot out = this.menu.slots.get(2);
+        int x = this.leftPos + out.x;
+        int y = this.topPos + out.y;
+        return mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16;
     }
 
     /** 鼠标是否落在箭头按钮上（屏幕坐标）。 */

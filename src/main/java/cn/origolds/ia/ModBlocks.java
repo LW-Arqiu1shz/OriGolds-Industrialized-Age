@@ -40,12 +40,14 @@ public final class ModBlocks {
                     () -> generatorProperties(MapColor.COLOR_YELLOW, 0));
     public static final DeferredBlock<Block> WATER_ORIGOLD_ENERGIA_GENERATOR =
             BLOCKS.registerBlock("water_origold_energia_generator",
-                    props -> new OGEMachineBlock(2, 240, OGEMachineKind.WATER, props),
+                    props -> new OGEMachineBlock(3, 360, OGEMachineKind.WATER, props),
                     () -> generatorProperties(MapColor.COLOR_LIGHT_BLUE, 0));
     public static final DeferredBlock<Block> FIRE_ORIGOLD_ENERGIA_GENERATOR =
             BLOCKS.registerBlock("fire_origold_energia_generator",
-                    props -> new OGEMachineBlock(10, 1200, OGEMachineKind.FIRE, props),
-                    () -> generatorProperties(MapColor.COLOR_ORANGE, 13));
+                    props -> new OGEFireGeneratorBlock(10, 1200, props),
+                    // 烧着才发光（同熔炉）
+                    () -> generatorProperties(MapColor.COLOR_ORANGE, 0)
+                            .lightLevel(state -> state.getValue(OGEFireGeneratorBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<Block> MAGIC_ORIGOLD_ENERGIA_GENERATOR =
             BLOCKS.registerBlock("magic_origold_energia_generator",
                     props -> new OGEMachineBlock(50, 6000, OGEMachineKind.MAGIC, props),
@@ -250,7 +252,7 @@ public final class ModBlocks {
                     props -> props.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> WATER_ORIGOLD_ENERGIA_GENERATOR_ITEM =
             ITEMS.registerItem("water_origold_energia_generator",
-                    props -> new OGEMachineBlockItem(WATER_ORIGOLD_ENERGIA_GENERATOR.get(), props, 240, "water"),
+                    props -> new OGEMachineBlockItem(WATER_ORIGOLD_ENERGIA_GENERATOR.get(), props, 360, "water"),
                     props -> props.useBlockDescriptionPrefix().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<BlockItem> FIRE_ORIGOLD_ENERGIA_GENERATOR_ITEM =
             ITEMS.registerItem("fire_origold_energia_generator",

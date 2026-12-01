@@ -1,5 +1,7 @@
 package cn.origolds.ia;
 
+import net.minecraft.util.LightCoordsUtil;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import org.joml.Matrix4f;
@@ -129,7 +131,9 @@ public abstract class OGEFloatingDisplayRenderer<T extends BlockEntity>
         // 26.3 的 PoseStack.mulPose 不再收 Quaternionf：把旋转写进复用矩阵（joml 用弧度）。
         pose.mulPose(rotationMatrix.identity().rotateY(-state.spin * Mth.DEG_TO_RAD));
         pose.scale(state.scale, state.scale, state.scale);
-        state.item.submit(pose, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        // 用满亮度画展品（同 1.21.1）：方块实体自身那一格在实心方块里面，
+        // 取到的光照是 0，展品会被画成黑色。
+        state.item.submit(pose, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 

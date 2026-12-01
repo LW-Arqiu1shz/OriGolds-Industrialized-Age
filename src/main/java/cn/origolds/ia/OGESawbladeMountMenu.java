@@ -53,7 +53,9 @@ public final class OGESawbladeMountMenu extends AbstractContainerMenu {
         this.owner = playerInventory.player;
         this.pos = pos;
         this.mount = playerInventory.player.level().getBlockEntity(pos) instanceof OGESawbladeMountBlockEntity be
-                ? be : null;
+                ? be
+                : OGEMenuStandIn.client(playerInventory.player.level(), pos,
+                        ModBlockEntities.OGE_SAWBLADE_MOUNT.get(), ModBlocks.ORIGOLD_SAWBLADE_MOUNT);
         if (this.mount != null) {
             this.addSlot(new OGESawbladeMountMenu.WeaponSlot(this.mount, 0, WEAPON_X, WEAPON_Y));
             this.addSlot(new OGESawbladeMountMenu.WasteSlot(this.mount, 1, WASTE_X, WASTE_Y));
