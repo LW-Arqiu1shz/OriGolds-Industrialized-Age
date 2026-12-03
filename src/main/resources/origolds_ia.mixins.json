@@ -4,11 +4,7 @@
   "package": "cn.origolds.ia.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": [
-    "client.ModListScreenMixin",
-    "client.ModListEntryMixin",
-    "client.ModListSortMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
