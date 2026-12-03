@@ -1,5 +1,13 @@
 # 更新日志 / Changelog
 
+## 1.1.3
+
+- 优化通用模组逻辑，转而使用通用库（阿秋模组核心 Arqiu Core，已内嵌进 jar，无需另装）而非重复代码。
+
+---
+
+- Common features now come from a shared library (Arqiu Core, bundled inside the jar — no separate install needed) instead of duplicated code.
+
 ## 1.1.2
 
 - 金源自动附魔机的输出槽会淡淡地显示预计得到的物品，鼠标移上去能看到它的附魔

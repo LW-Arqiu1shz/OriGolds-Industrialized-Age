@@ -22,3 +22,9 @@ desktop.ini
 
 # Local build round (-rN), not published
 round.properties
+
+# Local build log
+build.log
+
+# Compile-time jars (Arqiu Core etc.), committed so the branch builds from a clean clone
+!compile-libs/*.jar
