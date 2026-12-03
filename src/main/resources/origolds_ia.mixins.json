@@ -4,9 +4,7 @@
   "package": "cn.origolds.ia.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": [
-    "client.ModListSearchMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
